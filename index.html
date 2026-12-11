@@ -2,7 +2,38 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#bbb7ae"><title>ÉCH0S · Souvenirs de demain</title>
 <style>
 :root{color-scheme:light dark;font-family:Arial,sans-serif;background:#c4c0b7;color:#292d2e}*{box-sizing:border-box}body{margin:0;padding:24px;min-height:100svh;display:grid;place-items:center}main{width:min(100%,360px)}h1{font-size:52px;font-weight:500;letter-spacing:-.08em;margin:0}h1 span{display:inline-block;width:7px;height:7px;border-radius:100%;background:#a86843;margin-left:10px;animation:pulse 3s infinite}p{color:#595b5a;margin:12px 0 36px}label{display:block;margin-top:24px;font-size:14px}input{display:block;width:100%;padding:14px 0;font:inherit;font-size:17px;border:0;border-bottom:1px solid #838780;background:transparent;color:inherit;border-radius:0}button{margin-top:30px;font:inherit;border:0;background:transparent;color:#4c6575;padding:12px 0;min-height:44px;text-align:left}#notice{font-size:14px;min-height:32px;margin-top:16px}@keyframes pulse{50%{opacity:.3}}@media(prefers-color-scheme:dark){:root{background:#252928;color:#d9d4c7}p{color:#b0b0a7}button{color:#a6bbc4}}@media(prefers-reduced-motion:reduce){h1 span{animation:none}}
-</style><link rel="manifest" href="/echos-pages/manifest.webmanifest"><link rel="apple-touch-icon" href="/echos-pages/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ÉCH0S"></head><body><main><h1>ÉCH0S<span aria-hidden="true"></span></h1><p>Les souvenirs de demain</p><form id="login"><label for="username">Identifiant</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>Retrouver demain</button><p id="notice" role="status" aria-live="polite"></p></form></main><script>
+</style><link rel="manifest" href="/echos-pages/manifest.webmanifest"><link rel="apple-touch-icon" href="/echos-pages/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ÉCH0S"><style data-echos-brand>.cv-station-digit {
+  position:relative;display:inline-block;width:.66em;height:1em;
+  vertical-align:-.035em;line-height:1;perspective:220px;
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;animation:none;
+}
+.cv-station-digit > span {
+  position:absolute;inset:0;display:block;text-align:center;
+  color:inherit;background:transparent;backface-visibility:hidden;
+  width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;animation:none;
+}
+.cv-digit-old-bottom {clip-path:inset(50% 0 0 0);opacity:0;}
+.cv-station-digit.is-flipping .cv-digit-old-bottom {animation:cv-station-old .36s steps(1) both;}
+@keyframes cv-station-old {0%,49%{opacity:1;}50%,100%{opacity:0;}}
+.cv-digit-top {clip-path:inset(0 0 50% 0);transform-origin:50% 50%;opacity:0;}
+.cv-digit-bottom {clip-path:inset(50% 0 0 0);transform-origin:50% 50%;opacity:0;}
+.cv-station-digit.is-flipping .cv-digit-top {animation:cv-station-top .36s ease-in both;}
+.cv-station-digit.is-flipping .cv-digit-bottom {animation:cv-station-bottom .36s ease-out both;}
+@keyframes cv-station-top {
+  0% {transform:rotateX(0);opacity:1;filter:blur(0);}
+  49% {transform:rotateX(-88deg);opacity:1;filter:blur(.3px);}
+  50%,100% {transform:rotateX(-90deg);opacity:0;}
+}
+@keyframes cv-station-bottom {
+  0%,49% {transform:rotateX(90deg);opacity:0;}
+  50% {transform:rotateX(88deg);opacity:1;filter:blur(.3px);}
+  100% {transform:rotateX(0);opacity:1;filter:blur(0);}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cv-station-digit.is-flipping :is(.cv-digit-top,.cv-digit-bottom) {animation:none;}
+}
+</style></head><body><main><h1 aria-label="ÉCH0S">ÉCH<span class="cv-station-digit" aria-hidden="true"><span class="cv-digit-base">0</span><span class="cv-digit-old-bottom">0</span><span class="cv-digit-top">0</span><span class="cv-digit-bottom">1</span></span>S<span aria-hidden="true"></span></h1><p>Les souvenirs de demain</p><form id="login"><label for="username">Identifiant</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>Retrouver demain</button><p id="notice" role="status" aria-live="polite"></p></form></main><script>
 const endpoint='https://rdsritcfhwcobqdjcndm.supabase.co/functions/v1/echos';
 async function openApp(token){
  const response=await fetch(endpoint+'/app',{headers:{Authorization:'Bearer '+token}});
@@ -22,4 +53,33 @@ document.getElementById('login').addEventListener('submit',async e=>{
 });
 const session=localStorage.getItem('echos-session');
 if(session)openApp(session).catch(error=>document.getElementById('notice').textContent=error.message);
+</script><script data-echos-brand>(function(){
+ const digit=document.querySelector('.cv-station-digit');
+ if(!digit)return;
+ const base=digit.querySelector('.cv-digit-base');
+ const top=digit.querySelector('.cv-digit-top');
+ const oldBottom=digit.querySelector('.cv-digit-old-bottom');
+ const bottom=digit.querySelector('.cv-digit-bottom');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let current=0,timer=null,finishTimer=null;
+ function settle(){
+  clearTimeout(finishTimer);base.textContent=String(current);
+  digit.classList.remove('is-flipping');
+ }
+ function tick(){
+  top.textContent=String(current);oldBottom.textContent=String(current);
+  current=(current+1)%10;
+  bottom.textContent=String(current);
+  base.textContent=String(current);
+  digit.classList.add('is-flipping');
+  finishTimer=setTimeout(settle,360);
+ }
+ function sync(){
+  clearInterval(timer);settle();
+  if(!document.hidden&&!reduced.matches)timer=setInterval(tick,1000);
+ }
+ document.addEventListener('visibilitychange',sync);
+ reduced.addEventListener?.('change',sync);
+ sync();
+})();
 </script></body></html>
