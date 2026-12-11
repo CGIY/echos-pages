@@ -1,0 +1,15 @@
+{
+  "id": "/echos-pages/",
+  "name": "ÉCH0S",
+  "short_name": "ÉCH0S",
+  "lang": "fr",
+  "start_url": "/echos-pages/",
+  "scope": "/echos-pages/",
+  "display": "standalone",
+  "background_color": "#c4c0b7",
+  "theme_color": "#c4c0b7",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
