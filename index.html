@@ -42,11 +42,15 @@
 </style><style data-echos-theme>:root{color-scheme:dark;background:#28262a;color:#eee6d9;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}body{background:radial-gradient(ellipse at 100% 0,rgba(184,131,82,.12),transparent 40%),#28262a}p{color:#c3b9ab}button{color:#bdc3c6}input{border-color:#776b63}h1{color:#bdc3c6}h1>span:last-child{background:#d59c72}</style></head><body><main><h1 aria-label="ÉCH0S">ÉCH<span class="cv-station-digit" aria-hidden="true"><span class="cv-digit-base">0</span><span class="cv-digit-old-bottom">0</span><span class="cv-digit-top">0</span><span class="cv-digit-bottom">1</span></span>S<span aria-hidden="true"></span></h1><p>Les souvenirs de demain</p><form id="login"><label for="username">Identifiant</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>Retrouver demain</button><p id="notice" role="status" aria-live="polite"></p></form></main><script>
 const endpoint='https://rdsritcfhwcobqdjcndm.supabase.co/functions/v1/echos';
 async function openApp(token){
- const response=await fetch(endpoint+'/app',{headers:{Authorization:'Bearer '+token}});
- if(response.status===401){localStorage.removeItem('echos-session');return false;}
- if(!response.ok)throw new Error('La connexion à vos souvenirs a échoué.');
- const html=await response.text();
- document.open();document.write(html);document.close();return true;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch(endpoint+'/app',{signal:controller.signal,headers:{Authorization:'Bearer '+token}});
+  if(response.status===401){localStorage.removeItem('echos-session');return false;}
+  if(!response.ok)throw new Error('La connexion à vos souvenirs a échoué.');
+  const html=await response.text();
+  document.open();document.write(html);document.close();return true;
+ }finally{clearTimeout(timeout)}
 }
 document.getElementById('login').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
@@ -54,11 +58,19 @@ document.getElementById('login').addEventListener('submit',async e=>{
  try{
   const response=await fetch(endpoint+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,password:document.getElementById('password').value})});
   const data=await response.json();if(!response.ok)throw new Error(data.error);
-  localStorage.setItem('echos-session',data.token);await openApp(data.token);
+  localStorage.setItem('echos-session',data.token);if(!await openApp(data.token))throw new Error('Connexion expirée.');
  }catch(error){notice.textContent=error.message;button.disabled=false;}
 });
 const session=localStorage.getItem('echos-session');
-if(session)openApp(session).catch(error=>document.getElementById('notice').textContent=error.message);
+if(session){
+ // Avoid flashing the sign-in fields while an existing session opens.
+ const form=document.getElementById('login');
+ form.hidden=true;
+ openApp(session).then(opened=>{if(!opened)form.hidden=false}).catch(()=>{
+  form.hidden=false;
+  document.getElementById('notice').textContent='Connexion interrompue. Réessayez.';
+ });
+}
 </script><script data-echos-brand>(function(){
  const digit=document.querySelector('.cv-station-digit');
  if(!digit)return;
