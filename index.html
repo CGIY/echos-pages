@@ -34,6 +34,11 @@
 @media(prefers-reduced-motion:reduce) {
   .cv-station-digit.is-flipping :is(.cv-digit-top,.cv-digit-bottom) {animation:none;}
 }
+
+.cv-station-digit.is-flipping .cv-digit-top{animation:turn-old .36s ease-in both}
+@keyframes turn-old{0%{opacity:1;transform:rotateX(0)}49%{opacity:0;transform:rotateX(-88deg)}50%,100%{opacity:0}}
+.cv-station-digit.is-flipping .cv-digit-base{animation:clean-flip .36s linear both}
+@keyframes clean-flip{0%,26%{opacity:0;clip-path:inset(0 0 50% 0)}50%,100%{opacity:1;clip-path:inset(0 0 50% 0)}}
 </style><style data-echos-theme>:root{color-scheme:dark;background:#28262a;color:#eee6d9;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}body{background:radial-gradient(ellipse at 100% 0,rgba(184,131,82,.12),transparent 40%),#28262a}p{color:#c3b9ab}button{color:#bdc3c6}input{border-color:#776b63}h1{color:#bdc3c6}h1>span:last-child{background:#d59c72}</style></head><body><main><h1 aria-label="ÉCH0S">ÉCH<span class="cv-station-digit" aria-hidden="true"><span class="cv-digit-base">0</span><span class="cv-digit-old-bottom">0</span><span class="cv-digit-top">0</span><span class="cv-digit-bottom">1</span></span>S<span aria-hidden="true"></span></h1><p>Les souvenirs de demain</p><form id="login"><label for="username">Identifiant</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>Retrouver demain</button><p id="notice" role="status" aria-live="polite"></p></form></main><script>
 const endpoint='https://rdsritcfhwcobqdjcndm.supabase.co/functions/v1/echos';
 async function openApp(token){
@@ -67,18 +72,33 @@ if(session)openApp(session).catch(error=>document.getElementById('notice').textC
   clearTimeout(finishTimer);base.textContent=String(current);
   digit.classList.remove('is-flipping');
  }
- function tick(){
+ function show(next){
+  if(next===current)return;
+  settle();
   top.textContent=String(current);oldBottom.textContent=String(current);
-  current=(current+1)%10;
+  current=next;
   bottom.textContent=String(current);
   base.textContent=String(current);
+  if(reduced.matches)return;
   digit.classList.add('is-flipping');
   finishTimer=setTimeout(settle,360);
  }
+ let fixed=null;
  function sync(){
   clearInterval(timer);settle();
-  if(!document.hidden&&!reduced.matches)timer=setInterval(tick,1000);
+  if(fixed===null&&!document.hidden&&!reduced.matches)timer=setInterval(()=>{
+   if(!digit.isConnected){clearInterval(timer);return}
+   show((current+1)%10)
+  },1000);
  }
+ window.echoStation=value=>{
+  if(value===fixed)return;
+  fixed=value;
+  digit.classList.toggle('counting',value>0);
+  digit.classList.toggle('zero',value===0);
+  sync();
+  if(value!==null)show(value);
+ };
  document.addEventListener('visibilitychange',sync);
  reduced.addEventListener?.('change',sync);
  sync();
